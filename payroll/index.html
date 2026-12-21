@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>River Payroll</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="River Payroll">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FBF8F2">
+<meta name="robots" content="noindex,nofollow">
+<style>
+  html,body{margin:0;height:100%;background:#FBF8F2;overflow:hidden}
+  body{padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);box-sizing:border-box;
+       font:15px -apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:#3b2f27}
+  iframe{display:block;width:100%;height:100%;border:0;background:#FBF8F2}
+  #wait{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#FBF8F2;transition:opacity .3s}
+  #wait img{width:96px;height:96px;border-radius:22%}
+  #wait.done{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<iframe id="app" title="River Payroll" allow="clipboard-write"></iframe>
+<div id="wait"><img src="icon-192.png" alt=""><div>載入中…</div></div>
+<script>
+  // River Payroll 的 Apps Script 網頁（/exec 網址）
+  var APP_URL = "https://script.google.com/macros/s/AKfycby3zZxN-8SHmI5H9FH18P-w5Gc6GcdVbDok0or4aiBvsfILqQEhnQjy11nKAZOLd1IDQw/exec";
+  var f = document.getElementById('app');
+  f.addEventListener('load', function(){ document.getElementById('wait').classList.add('done'); });
+  f.src = APP_URL;
+</script>
+</body>
+</html>
