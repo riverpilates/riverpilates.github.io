@@ -11,23 +11,28 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#F4EDE4">
+<meta name="theme-color" content="#EFEFEA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171B19" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex,nofollow">
 <style>
-  html,body{margin:0;height:100%;background:#F4EDE4;overflow:hidden}
-  body{padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);box-sizing:border-box;display:flex;flex-direction:column;
-       font:15px -apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:#3b2f27}
-  iframe{display:block;width:100%;flex:1;min-height:0;height:auto;border:0;background:#F4EDE4}
-  #wait{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#F4EDE4;transition:opacity .3s}
+  /* 顏色跟著 App 本身的畫面：top＝頂端與返回列，bottom＝畫面最下方 */
+  :root{--top:#EFEFEA;--bottom:#EFEFEA;--ink:#2E3733}
+  @media (prefers-color-scheme:dark){:root{--top:#171B19;--bottom:#171B19;--ink:#E3E8E4;color-scheme:dark}}
+  html{height:100%;background:var(--bottom)}
+  body{position:fixed;inset:0;margin:0;overflow:hidden;background:var(--bottom);display:flex;flex-direction:column;
+       padding-bottom:0;font:15px -apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:var(--ink)}
+  #top{flex:none;padding-top:env(safe-area-inset-top,0px);background:var(--top)}
+  iframe{display:block;width:100%;flex:1;min-height:0;border:0;background:var(--top)}
+  #wait{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--top);transition:opacity .3s}
   #wait img{width:96px;height:96px;border-radius:22%}
   #wait.done{opacity:0;pointer-events:none}
-  #back{display:none;flex:none;align-items:center;gap:6px;height:42px;padding:0 14px;background:#181818;color:#D4AF5E;text-decoration:none;font-size:16px;letter-spacing:.02em}
+  #back{display:none;align-items:center;gap:6px;height:42px;padding:0 14px;color:var(--ink);text-decoration:none;font-size:16px;letter-spacing:.02em}
   #back.on{display:flex}
   #back span{font-size:24px;line-height:1;margin-top:-2px}
 </style>
 </head>
 <body>
-<a id="back" href="../"><span>‹</span> 返回</a>
+<div id="top"><a id="back" href="../"><span>‹</span> 返回</a></div>
 <iframe id="app" title="衛生股長" allow="clipboard-write"></iframe>
 <div id="wait"><img src="icon-192.png" alt=""><div>載入中…</div></div>
 <script>
@@ -36,7 +41,7 @@
   // 從入口頁點進來（?from=all / ?from=teacher）才顯示返回列
   var from = new URLSearchParams(location.search).get('from');
   var HUBS = {all: '../', teacher: '../teacher/'};
-  if (HUBS[from]) { var b = document.getElementById('back'); b.href = HUBS[from]; b.classList.add('on'); document.body.style.background = '#181818'; }
+  if (HUBS[from]) { var b = document.getElementById('back'); b.href = HUBS[from]; b.classList.add('on'); }
   var f = document.getElementById('app');
   f.addEventListener('load', function(){ document.getElementById('wait').classList.add('done'); });
   f.src = APP_URL;
