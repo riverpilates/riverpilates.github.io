@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>器材分配表</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="器材分配表">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FBF6EF">
+<meta name="robots" content="noindex,nofollow">
+<style>
+  /* 顏色跟著 App 本身的畫面：top＝頂端與返回列，bottom＝畫面最下方 */
+  :root{--top:#FBF6EF;--bottom:#F6EEE6;--ink:#7A5C45}
+  html{height:100%;background:var(--bottom)}
+  body{position:fixed;inset:0;margin:0;overflow:hidden;background:var(--bottom);display:flex;flex-direction:column;
+       padding-bottom:0;font:15px -apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:var(--ink)}
+  #top{flex:none;padding-top:env(safe-area-inset-top,0px);background:var(--top)}
+  iframe{display:block;width:100%;flex:1;min-height:0;border:0;background:var(--top)}
+  #wait{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--top);transition:opacity .3s}
+  #wait img{width:96px;height:96px;border-radius:22%}
+  #wait.done{opacity:0;pointer-events:none}
+  #back{display:none;align-items:center;gap:6px;height:42px;padding:0 14px;color:var(--ink);text-decoration:none;font-size:16px;letter-spacing:.02em}
+  #back.on{display:flex}
+  #back span{font-size:24px;line-height:1;margin-top:-2px}
+</style>
+</head>
+<body>
+<div id="top"><a id="back" href="../"><span>‹</span> 返回</a></div>
+<iframe id="app" title="器材分配表" allow="clipboard-write"></iframe>
+<div id="wait"><img src="icon-192.png" alt=""><div>載入中…</div></div>
+<script>
+  // 器材分配表：跟 Payroll 同一個 Apps Script，網址加 ?p=equip
+  var APP_URL = "https://script.google.com/macros/s/AKfycby3zZxN-8SHmI5H9FH18P-w5Gc6GcdVbDok0or4aiBvsfILqQEhnQjy11nKAZOLd1IDQw/exec?p=equip";
+  // 從入口頁點進來（?from=all / ?from=teacher）才顯示返回列
+  var from = new URLSearchParams(location.search).get('from');
+  var HUBS = {all: '../', teacher: '../teacher/'};
+  if (HUBS[from]) { var b = document.getElementById('back'); b.href = HUBS[from]; b.classList.add('on'); }
+  var f = document.getElementById('app');
+  f.addEventListener('load', function(){ document.getElementById('wait').classList.add('done'); });
+  // 幫 App 記住登入帳號：只存伺服器給的代號和身分證前四碼，不存完整身分證字號
+  function inApp(w){ try { for (var i = 0; i < 6 && w && w !== window; i++) { if (w === f.contentWindow) return true; w = w.parent; } } catch (e) {} return false; }
+  window.addEventListener('message', function(e){
+    var d = e.data, K = 'riverPayrollId';
+    if (!d || d.river !== 'keepId' || !/^https:\/\/([a-z0-9-]+\.googleusercontent\.com|script\.google\.com)$/.test(e.origin) || !inApp(e.source)) return;
+    try {
+      if (d.get) e.source.postMessage({river: 'keepId', value: JSON.parse(localStorage.getItem(K) || 'null')}, e.origin);
+      else if (d.set) localStorage.setItem(K, JSON.stringify({k: String(d.set.k).slice(0, 99), m: String(d.set.m).slice(0, 7)}));
+      else localStorage.removeItem(K);
+    } catch (err) {}
+  });
+  f.src = APP_URL;
+</script>
+</body>
+</html>
