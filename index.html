@@ -26,4 +26,17 @@ h1 small{display:block;font-size:13px;letter-spacing:.35em;color:#9c8550;margin-
 <a href="hygiene/?from=all"><img src="hygiene/icon-192.png" alt="">衛生股長</a>
 <a href="inventory/?from=all"><img src="inventory/icon-192.png" alt="">庫存統計</a>
 <a href="https://hungsui56.github.io/river-report/"><img src="stats-icon-192.png" alt="">統計報表</a>
+<script>
+// 每次打開（或從背景切回來）都向網站拿最新的清單，不受手機暫存影響
+function fresh(){
+  fetch(location.pathname,{cache:'reload'}).then(function(r){return r.ok?r.text():''}).then(function(t){
+    var d=new DOMParser().parseFromString(t,'text/html'),q=function(x){return [].map.call(x.querySelectorAll('body>a'),function(a){return a.outerHTML}).join('\n')};
+    if(!d.querySelector('body>a')||q(d)===q(document))return;
+    document.querySelectorAll('body>a').forEach(function(a){a.remove()});
+    d.querySelectorAll('body>a').forEach(function(a){document.body.appendChild(document.importNode(a,true))});
+  }).catch(function(){});
+}
+fresh();document.addEventListener('visibilitychange',function(){if(!document.hidden)fresh()});
+window.addEventListener('pageshow',function(e){if(e.persisted)fresh()});
+</script>
 </body></html>

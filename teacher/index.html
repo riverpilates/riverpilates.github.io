@@ -21,4 +21,17 @@ a img{width:48px;height:48px;border-radius:11px}
 <a href="../payroll/?from=teacher"><img src="../payroll/icon-192.png" alt="">Payroll</a>
 <a href="../report/?from=teacher"><img src="../report/icon-192.png" alt="">Report</a>
 <a href="../equip/?from=teacher"><img src="../equip/icon-192.png" alt="">器材分配表</a>
+<script>
+// 每次打開（或從背景切回來）都向網站拿最新的清單，不受手機暫存影響
+function fresh(){
+  fetch(location.pathname,{cache:'reload'}).then(function(r){return r.ok?r.text():''}).then(function(t){
+    var d=new DOMParser().parseFromString(t,'text/html'),q=function(x){return [].map.call(x.querySelectorAll('body>a'),function(a){return a.outerHTML}).join('\n')};
+    if(!d.querySelector('body>a')||q(d)===q(document))return;
+    document.querySelectorAll('body>a').forEach(function(a){a.remove()});
+    d.querySelectorAll('body>a').forEach(function(a){document.body.appendChild(document.importNode(a,true))});
+  }).catch(function(){});
+}
+fresh();document.addEventListener('visibilitychange',function(){if(!document.hidden)fresh()});
+window.addEventListener('pageshow',function(e){if(e.persisted)fresh()});
+</script>
 </body></html>

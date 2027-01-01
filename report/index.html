@@ -44,6 +44,17 @@
   if (HUBS[from]) { var b = document.getElementById('back'); b.href = HUBS[from]; b.classList.add('on'); }
   var f = document.getElementById('app');
   f.addEventListener('load', function(){ document.getElementById('wait').classList.add('done'); });
+  // 幫 App 記住登入帳號：只存伺服器給的代號和身分證前四碼，不存完整身分證字號
+  function inApp(w){ try { for (var i = 0; i < 6 && w && w !== window; i++) { if (w === f.contentWindow) return true; w = w.parent; } } catch (e) {} return false; }
+  window.addEventListener('message', function(e){
+    var d = e.data, K = 'riverPayrollId';
+    if (!d || d.river !== 'keepId' || !/^https:\/\/([a-z0-9-]+\.googleusercontent\.com|script\.google\.com)$/.test(e.origin) || !inApp(e.source)) return;
+    try {
+      if (d.get) e.source.postMessage({river: 'keepId', value: JSON.parse(localStorage.getItem(K) || 'null')}, e.origin);
+      else if (d.set) localStorage.setItem(K, JSON.stringify({k: String(d.set.k).slice(0, 99), m: String(d.set.m).slice(0, 7)}));
+      else localStorage.removeItem(K);
+    } catch (err) {}
+  });
   f.src = APP_URL;
 </script>
 </body>
